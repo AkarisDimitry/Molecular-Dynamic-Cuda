@@ -42,6 +42,23 @@ class SimulationTests(unittest.TestCase):
         self.assertEqual(steps, 20000)
         self.assertTrue(np.isfinite(simulation.run(2).total_energy).all())
 
+    def test_opencl_matches_cpu(self):
+        try:
+            import pyopencl as cl
+        except ImportError:
+            self.skipTest("PyOpenCL unavailable")
+        try:
+            platforms = cl.get_platforms()
+        except cl.LogicError:
+            self.skipTest("OpenCL platform unavailable")
+        if not any(platform.get_devices() for platform in platforms):
+            self.skipTest("OpenCL device unavailable")
+        positions = [[0.3, 1, 1], [9.1, 1, 1], [0.3, 2.4, 1]]
+        cpu = Simulation(positions, 10).run(10)
+        device = Simulation(positions, 10, backend="opencl").run(10)
+        np.testing.assert_allclose(device.positions, cpu.positions, atol=1e-6)
+        np.testing.assert_allclose(device.total_energy, cpu.total_energy, atol=1e-5)
+
     def test_config_does_not_execute_code(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "INFILE"
