@@ -1,3 +1,5 @@
+from ast import literal_eval
+
 class INFILE(object):
     """
     This class holds the variables read from the input file
@@ -37,11 +39,11 @@ class INFILE(object):
                 line = line.split("%")[0].strip()  # Removes any part of the line after a '%'
                 if not line:  # Skips the line if it is empty
                     continue
-                key, value = line.split(" = ")
+                key, value = map(str.strip, line.split("=", 1))
                 # If key is interaction_coef, it's a list
                 # Setting the attribute of object with the value
-                try: setattr(self, key, eval(value))
-                except: setattr(self, key, value)
+                try: setattr(self, key, literal_eval(value))
+                except (ValueError, SyntaxError): setattr(self, key, value)
                 
     def print(self, ):
       for key, item in list(self.__dict__.items()):

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "molecular-dynamic-cuda"
+version = "0.1.0"
+description = "Lennard-Jones molecular dynamics with NumPy and optional OpenCL"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+opencl = ["pyopencl"]
+docs = ["sphinx", "sphinx-rtd-theme"]
+
+[project.scripts]
+mdcuda = "molecular_dynamic_cuda.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["molecular_dynamic_cuda*"]
+
+[tool.setuptools.package-data]
+molecular_dynamic_cuda = ["*.cl"]
