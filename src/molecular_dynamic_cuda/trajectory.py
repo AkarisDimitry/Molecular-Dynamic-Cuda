@@ -29,5 +29,7 @@ class Trajectory:
         with open(path, "w", encoding="utf-8") as file:
             for step, positions in zip(self.steps, self.positions):
                 file.write(f"{n}\nstep={step} time={step * self.dt:.10g}\n")
-                for symbol, (x, y, z) in zip(symbols, positions):
-                    file.write(f"{symbol} {x:.10g} {y:.10g} {z:.10g}\n")
+                file.writelines(
+                    f"{symbol} {x:.10g} {y:.10g} {z:.10g}\n"
+                    for symbol, (x, y, z) in zip(symbols, positions)
+                )
