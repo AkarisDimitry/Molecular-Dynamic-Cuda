@@ -42,8 +42,8 @@ evaluation. Integration and sampling are performed on the host.
 The included INFILE and POSFILE remain usable:
 
 ```bash
-mdcuda . --steps 100 --sample-every 10 --output trajectory.xyz
-python SIMULATION.py . --steps 100
+mdcuda examples/legacy --steps 100 --sample-every 10 --output trajectory.xyz
+python SIMULATION.py examples/legacy --steps 100
 ```
 
 The new engine honors the configured epsilon, sigma, cutoff, friction, selective
@@ -80,7 +80,7 @@ temperature-control thermostat.
 
 ## Documentation
 
-[Documentation website](https://akarisdimitry.github.io/Molecular-Dynamic-Cuda/) (published when GitHub Pages is enabled).
+[Documentation website](https://akarisdimitry.github.io/Molecular-Dynamic-Cuda/).
 
 Build locally:
 
@@ -95,4 +95,26 @@ Run verification:
 python -m unittest discover -s tests -v
 ```
 
-The modern API and CLI supersede the original experimental standalone modules.
+## Repository structure
+
+```text
+src/molecular_dynamic_cuda/
+    simulation.py           Simulation state and integration
+    potentials.py           Pair interactions
+    trajectory.py           Sampling and XYZ export
+    io.py                   Legacy input readers
+    cli.py                  Command-line interface
+    masses.py               Atomic mass data
+    backends/
+        opencl.py           OpenCL force evaluator
+        kernels/            Device kernels
+examples/
+    legacy/                 Original input and reference trajectory
+    two_particles.py        Minimal Python example
+docs/source/                Sphinx documentation
+tests/                      Numerical and integration tests
+.github/workflows/          Continuous integration and deployment
+```
+
+The original experimental implementation is available in the Git history.
+The historical script entry point remains available as a compatibility adapter.

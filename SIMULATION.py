@@ -1,6 +1,7 @@
 """Compatibility entry point for the original simulation script."""
 
 from pathlib import Path
+
 from molecular_dynamic_cuda.io import load_legacy
 
 
@@ -15,7 +16,9 @@ class SIMULATION:
 
     def load(self, path, verbosity=None):
         self.directory = Path(path)
-        self.simulation, self.steps, self.symbols = load_legacy(path, backend=self.backend)
+        self.simulation, self.steps, self.symbols = load_legacy(
+            path, backend=self.backend
+        )
         return True
 
     def run(self):
@@ -29,4 +32,5 @@ class SIMULATION:
 
 if __name__ == "__main__":
     from molecular_dynamic_cuda.cli import main
+
     main()

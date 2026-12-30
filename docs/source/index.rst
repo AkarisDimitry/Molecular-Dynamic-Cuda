@@ -28,6 +28,7 @@ periodic boundary conditions and optional OpenCL acceleration.
    :maxdepth: 2
    :caption: Development
 
+   architecture
    testing
 
 * :ref:`genindex`

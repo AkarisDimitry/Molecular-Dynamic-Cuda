@@ -6,3 +6,4 @@ dist/
 .venv/
 docs/_build/
 trajectory.xyz
+.ruff_cache/

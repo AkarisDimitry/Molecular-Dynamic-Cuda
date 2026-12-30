@@ -2,9 +2,12 @@
 
 import ast
 from pathlib import Path
+
 import numpy as np
-from .core import LennardJones, Simulation
+
 from .masses import ATOMIC_MASSES
+from .potentials import LennardJones
+from .simulation import Simulation
 
 
 def read_config(path):
@@ -40,7 +43,7 @@ def read_posfile(path):
     selective = lines[index].strip().lower().startswith("s")
     index += int(selective)
     mode = lines[index].strip().lower()
-    rows = [line.split() for line in lines[index + 1:index + 1 + len(symbols)]]
+    rows = [line.split() for line in lines[index + 1 : index + 1 + len(symbols)]]
     if len(rows) != len(symbols):
         raise ValueError("Missing POSFILE coordinates")
     positions = np.array([row[:3] for row in rows], dtype=float)
@@ -50,7 +53,11 @@ def read_posfile(path):
         positions *= scale
     else:
         raise ValueError("Unknown coordinate mode")
-    movable = np.array([[flag.upper() == "T" for flag in row[3:6]] for row in rows]) if selective else np.ones_like(positions, dtype=bool)
+    movable = (
+        np.array([[flag.upper() == "T" for flag in row[3:6]] for row in rows])
+        if selective
+        else np.ones_like(positions, dtype=bool)
+    )
     if movable.shape != positions.shape:
         raise ValueError("Missing selective dynamics flags")
     return positions, cell, symbols, movable
@@ -59,6 +66,9 @@ def read_posfile(path):
 def load_legacy(directory, *, backend="cpu"):
     """Load original input files and return simulation, step count, symbols."""
     directory = Path(directory)
+    bundled_example = directory / "examples" / "legacy"
+    if not (directory / "INFILE").exists() and (bundled_example / "INFILE").is_file():
+        directory = bundled_example
     config = read_config(directory / "INFILE")
     positions, cell, symbols, movable = read_posfile(directory / "POSFILE")
     if config.get("integration_type", "Velverlet").lower() != "velverlet":
@@ -73,13 +83,23 @@ def load_legacy(directory, *, backend="cpu"):
             raise ValueError("Only orthorhombic cells are supported")
         box = np.diag(cell)
     potential = LennardJones(
-        epsilon=config.get("LennardJones_eps", 1) if config.get("LennardJones", False) else 0,
+        epsilon=config.get("LennardJones_eps", 1)
+        if config.get("LennardJones", False)
+        else 0,
         sigma=config.get("LennardJones_sigma", 1),
         cutoff=config.get("LennardJones_rcut", min(2.5, min(box) / 2)),
-        shift=str(config.get("LennardJones_shift_style", "Displace")).lower() == "displace",
+        shift=str(config.get("LennardJones_shift_style", "Displace")).lower()
+        == "displace",
     )
-    simulation = Simulation(positions, box, masses=[ATOMIC_MASSES[s] for s in symbols],
-                            potential=potential, dt=config["integration_dt"],
-                            friction=config.get("Friction_eta", 0) if config.get("Friction") else 0,
-                            movable=movable, origin=origin, backend=backend)
+    simulation = Simulation(
+        positions,
+        box,
+        masses=[ATOMIC_MASSES[s] for s in symbols],
+        potential=potential,
+        dt=config["integration_dt"],
+        friction=config.get("Friction_eta", 0) if config.get("Friction") else 0,
+        movable=movable,
+        origin=origin,
+        backend=backend,
+    )
     return simulation, config["integration_N"], symbols

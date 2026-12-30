@@ -1,4 +1,4 @@
-% PARAMETROS DE INTERACCION %
+% INTERACTION PARAMETERS %
 % LJ potential
 LennardJones = True
 LennardJones_rcut = 10.5
@@ -9,18 +9,18 @@ LennardJones_sigma = 1
 Friction = True
 Friction_eta = 0.5
 
-% PARAMETROS DE INTEGRACION %
+% INTEGRATION PARAMETERS %
 integration_type = Velverlet % Velverlet
 integration_dt = 0.01
 integration_N = 20000
 
-% PARAMETROS DE BOX %
+% BOX PARAMETERS %
 boundary_type = Periodic
 boundary_max = [ 30, 30, 30, 30]
 boundary_step = 1
 boundary_cell = 10
 
-% PARAMETROS DE TERMOSTATO %
+% THERMOSTAT PARAMETERS %
 thermostat_type = Friction 
 thermostat_coef = 1.0 
 thermostat_dt = 0.05 

@@ -5,7 +5,7 @@ Run the included INFILE and POSFILE with the CLI.
 
 .. code-block:: bash
 
-   mdcuda . --steps 100 --sample-every 10 --output trajectory.xyz
+   mdcuda examples/legacy --steps 100 --sample-every 10 --output trajectory.xyz
 
 INFILE accepts literal values, bare strings and percent-sign comments.
 POSFILE supports direct and Cartesian coordinates, scaling and selective

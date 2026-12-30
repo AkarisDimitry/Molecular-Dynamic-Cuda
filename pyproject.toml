@@ -12,12 +12,20 @@ dependencies = ["numpy>=1.24"]
 [project.optional-dependencies]
 opencl = ["pyopencl"]
 docs = ["sphinx", "sphinx-rtd-theme"]
+dev = ["ruff"]
 
 [project.scripts]
 mdcuda = "molecular_dynamic_cuda.cli:main"
 
 [tool.setuptools.packages.find]
+where = ["src"]
 include = ["molecular_dynamic_cuda*"]
 
 [tool.setuptools.package-data]
-molecular_dynamic_cuda = ["*.cl"]
+"molecular_dynamic_cuda.backends" = ["kernels/*.cl"]
+
+[tool.ruff]
+target-version = "py310"
+
+[tool.ruff.lint]
+extend-select = ["I"]

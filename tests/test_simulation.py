@@ -1,7 +1,9 @@
+import tempfile
 import unittest
 from pathlib import Path
-import tempfile
+
 import numpy as np
+
 from molecular_dynamic_cuda import LennardJones, Simulation
 from molecular_dynamic_cuda.io import load_legacy, read_config
 
@@ -9,8 +11,8 @@ from molecular_dynamic_cuda.io import load_legacy, read_config
 class SimulationTests(unittest.TestCase):
     def test_pair_force_and_energy_gradient(self):
         potential = LennardJones()
-        x = np.array([[0., 0., 0.], [1.2, 0., 0.]])
-        box = np.full(3, 10.)
+        x = np.array([[0.0, 0.0, 0.0], [1.2, 0.0, 0.0]])
+        box = np.full(3, 10.0)
         force, energy = potential.evaluate(x, box)
         np.testing.assert_allclose(force.sum(axis=0), 0)
         x[0, 0] += 1e-6
@@ -26,8 +28,14 @@ class SimulationTests(unittest.TestCase):
         self.assertEqual(sim.run(2).steps[-1], 203)
 
     def test_friction_constraints_and_xyz(self):
-        sim = Simulation([[1, 1, 1]], 10, velocities=[[1, 2, 0]], friction=1,
-                         movable=[[True, False, True]], dt=0.1)
+        sim = Simulation(
+            [[1, 1, 1]],
+            10,
+            velocities=[[1, 2, 0]],
+            friction=1,
+            movable=[[True, False, True]],
+            dt=0.1,
+        )
         result = sim.run(10)
         self.assertAlmostEqual(result.velocities[-1, 0, 0], np.exp(-1))
         self.assertEqual(result.positions[-1, 0, 1], 1)
@@ -37,7 +45,9 @@ class SimulationTests(unittest.TestCase):
             self.assertIn("Ar", path.read_text())
 
     def test_original_inputs(self):
-        simulation, steps, symbols = load_legacy(Path(__file__).resolve().parents[1])
+        simulation, steps, symbols = load_legacy(
+            Path(__file__).resolve().parents[1] / "examples" / "legacy"
+        )
         self.assertEqual(len(symbols), 57)
         self.assertEqual(steps, 20000)
         self.assertTrue(np.isfinite(simulation.run(2).total_energy).all())
